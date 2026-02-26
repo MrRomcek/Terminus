@@ -17,6 +17,11 @@ using Terminus.Services;
 // Через него мы добавляем все необходимые сервисы (базу данных, авторизацию и т.д.)
 var builder = WebApplication.CreateBuilder(args);
 
+builder.WebHost.ConfigureKestrel(serverOptions =>
+{
+    serverOptions.ListenAnyIP(5000);
+});
+
 // ----------------------------------------------------------------------------
 // ШАГ 2: Регистрация сервисов (Dependency Injection)
 // ----------------------------------------------------------------------------
