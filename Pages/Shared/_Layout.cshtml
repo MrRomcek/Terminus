@@ -1,0 +1,48 @@
+﻿<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Terminus</title>
+    <script type="importmap"></script>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/flashcards.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/Terminus.styles.css" asp-append-version="true" />
+</head>
+<body>
+    <nav class="app-nav">
+        <div class="nav-container">
+            <a class="nav-brand" asp-page="/Flashcards">
+                <span class="brand-icon">📖</span>
+                Terminus
+            </a>
+            <div class="nav-links">
+                <a asp-page="/Flashcards" class="nav-link">Тренажёр</a>
+                @if (User.Identity?.IsAuthenticated == true)
+                {
+                    <a asp-page="/Subjects/Index" class="nav-link">Предметы</a>
+                    <a asp-page="/Terms/Index" class="nav-link">Термины</a>
+                    <form method="post" asp-page="/Admin/Logout" class="nav-logout-form">
+                        <button type="submit" class="nav-link nav-logout">Выйти (@User.Identity.Name)</button>
+                    </form>
+                }
+                else
+                {
+                    <a asp-page="/Admin/Login" class="nav-link nav-admin">🔐 Админ</a>
+                }
+            </div>
+        </div>
+    </nav>
+
+    <main>
+        @RenderBody()
+    </main>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

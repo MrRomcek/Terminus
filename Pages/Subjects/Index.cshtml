@@ -1,0 +1,44 @@
+@page
+@model Terminus.Pages.Subjects.IndexModel
+@{
+    ViewData["Title"] = "Предметы";
+}
+
+<link rel="stylesheet" href="~/css/flashcards.css" asp-append-version="true" />
+
+<div class="terms-page">
+    <div class="page-header">
+        <h1>📚 Предметы</h1>
+        <a asp-page="Create" class="btn-add">+ Добавить</a>
+    </div>
+
+    @if (Model.Subjects.Count == 0)
+    {
+        <div class="empty-state">
+            <span class="empty-icon">📁</span>
+            <p>Нет предметов. Создайте первый!</p>
+        </div>
+    }
+    else
+    {
+        <div class="subjects-grid">
+            @foreach (var item in Model.Subjects)
+            {
+                <div class="subject-card" style="border-left: 4px solid @item.Subject.Color">
+                    <div class="subject-icon">@item.Subject.Icon</div>
+                    <div class="subject-info">
+                        <h3>@item.Subject.Name</h3>
+                        <span class="term-count">@item.TermCount терминов</span>
+                    </div>
+                    <div class="subject-actions">
+                        <a asp-page="/Flashcards" asp-route-subjectId="@item.Subject.Id" class="btn-play" title="Тренировать">▶</a>
+                        <a asp-page="Edit" asp-route-id="@item.Subject.Id" class="btn-edit">✏️</a>
+                        <form method="post" asp-page-handler="Delete" asp-route-id="@item.Subject.Id" class="d-inline">
+                            <button type="submit" class="btn-delete" onclick="return confirm('Удалить предмет? Термины останутся без предмета.')">🗑️</button>
+                        </form>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>

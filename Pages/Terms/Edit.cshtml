@@ -1,0 +1,43 @@
+@page "{id:int}"
+@model Terminus.Pages.Terms.EditModel
+@{
+    ViewData["Title"] = "Редактировать термин";
+}
+
+<link rel="stylesheet" href="~/css/flashcards.css" asp-append-version="true" />
+
+<div class="form-page">
+    <h1>✏️ Редактировать термин</h1>
+
+    <form method="post" class="term-form">
+        <input type="hidden" asp-for="Term.Id" />
+
+        <div class="form-group">
+            <label asp-for="Term.SubjectId"></label>
+            <select asp-for="Term.SubjectId" asp-items="Model.SubjectList" class="form-input">
+                <option value="">— Без предмета —</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label asp-for="Term.Name"></label>
+            <input asp-for="Term.Name" class="form-input" />
+            <span asp-validation-for="Term.Name" class="validation-error"></span>
+        </div>
+
+        <div class="form-group">
+            <label asp-for="Term.Definition"></label>
+            <textarea asp-for="Term.Definition" class="form-input" rows="4"></textarea>
+            <span asp-validation-for="Term.Definition" class="validation-error"></span>
+        </div>
+
+        <div class="form-actions">
+            <a asp-page="Index" class="btn-cancel">Отмена</a>
+            <button type="submit" class="btn-save">Сохранить</button>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

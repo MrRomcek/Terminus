@@ -1,0 +1,63 @@
+@page
+@model Terminus.Pages.Terms.IndexModel
+@{
+    ViewData["Title"] = "Термины";
+}
+
+<link rel="stylesheet" href="~/css/flashcards.css" asp-append-version="true" />
+
+<div class="terms-page">
+    <div class="page-header">
+        <h1>📝 Термины</h1>
+        <a asp-page="Create" class="btn-add">+ Добавить</a>
+    </div>
+
+    @if (Model.Subjects.Count > 0)
+    {
+        <div class="filter-bar">
+            <a asp-page="Index" class="filter-chip @(Model.SubjectId == null ? "active" : "")">Все</a>
+            @foreach (var subject in Model.Subjects)
+            {
+                <a asp-page="Index" asp-route-subjectId="@subject.Id" 
+                   class="filter-chip @(Model.SubjectId == subject.Id ? "active" : "")"
+                   style="@(Model.SubjectId == subject.Id ? $"background: {subject.Color}" : "")">
+                    @subject.Icon @subject.Name
+                </a>
+            }
+        </div>
+    }
+
+    @if (Model.Terms.Count == 0)
+    {
+        <div class="empty-state">
+            <span class="empty-icon">📝</span>
+            <p>Нет терминов. Добавьте первый!</p>
+        </div>
+    }
+    else
+    {
+        <div class="terms-list">
+            @foreach (var term in Model.Terms)
+            {
+                <div class="term-card" style="@(term.Subject != null ? $"border-left: 3px solid {term.Subject.Color}" : "")">
+                    <div class="term-content">
+                        <div class="term-header">
+                            <h3>@term.Name</h3>
+                            @if (term.Subject != null)
+                            {
+                                <span class="term-badge" style="background: @term.Subject.Color">@term.Subject.Icon</span>
+                            }
+                        </div>
+                        <p>@term.Definition</p>
+                    </div>
+                    <div class="term-actions">
+                        <a asp-page="Edit" asp-route-id="@term.Id" class="btn-edit">✏️</a>
+                        <form method="post" asp-page-handler="Delete" asp-route-id="@term.Id" class="d-inline">
+                            <button type="submit" class="btn-delete" onclick="return confirm('Удалить термин?')">🗑️</button>
+                        </form>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>

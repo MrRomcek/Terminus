@@ -1,0 +1,61 @@
+@page "{id:int}"
+@model Terminus.Pages.Subjects.EditModel
+@{
+    ViewData["Title"] = "Редактировать предмет";
+}
+
+<link rel="stylesheet" href="~/css/flashcards.css" asp-append-version="true" />
+
+<div class="form-page">
+    <h1>✏️ Редактировать предмет</h1>
+
+    <form method="post" class="term-form">
+        <input type="hidden" asp-for="Subject.Id" />
+
+        <div class="form-group">
+            <label asp-for="Subject.Name"></label>
+            <input asp-for="Subject.Name" class="form-input" />
+            <span asp-validation-for="Subject.Name" class="validation-error"></span>
+        </div>
+
+        <div class="form-group">
+            <label asp-for="Subject.Description"></label>
+            <textarea asp-for="Subject.Description" class="form-input" rows="2"></textarea>
+        </div>
+
+        <div class="form-group">
+            <label>Иконка</label>
+            <div class="icon-picker">
+                @foreach (var icon in Model.AvailableIcons)
+                {
+                    <label class="icon-option">
+                        <input type="radio" name="Subject.Icon" value="@icon" @(icon == Model.Subject.Icon ? "checked" : "") />
+                        <span>@icon</span>
+                    </label>
+                }
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label>Цвет</label>
+            <div class="color-picker">
+                @foreach (var color in Model.AvailableColors)
+                {
+                    <label class="color-option">
+                        <input type="radio" name="Subject.Color" value="@color" @(color == Model.Subject.Color ? "checked" : "") />
+                        <span style="background: @color"></span>
+                    </label>
+                }
+            </div>
+        </div>
+
+        <div class="form-actions">
+            <a asp-page="Index" class="btn-cancel">Отмена</a>
+            <button type="submit" class="btn-save">Сохранить</button>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

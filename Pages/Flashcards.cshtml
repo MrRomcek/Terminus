@@ -1,0 +1,172 @@
+@page "/"
+@model Terminus.Pages.FlashcardsModel
+@{
+    ViewData["Title"] = Model.CurrentSubject != null ? Model.CurrentSubject.Name : "Тренажёр";
+}
+
+<link rel="stylesheet" href="~/css/flashcards.css" asp-append-version="true" />
+
+<div class="trainer-container">
+    @if (Model.ShowSubjectSelection)
+    {
+        <div class="subject-select">
+            <h2>🎯 Выберите предмет</h2>
+
+            @if (Model.TotalTermsCount > 0)
+            {
+                <div class="subjects-grid">
+                    <a asp-page="/Flashcards" asp-route-startTraining="true" class="subject-card-link">
+                        <div class="subject-card all-terms" style="border-left: 4px solid #6366f1">
+                            <div class="subject-icon">📚</div>
+                            <div class="subject-info">
+                                <h3>Все термины</h3>
+                                <span class="term-count">@Model.TotalTermsCount терминов</span>
+                            </div>
+                            <div class="play-icon">▶</div>
+                        </div>
+                    </a>
+
+                    @foreach (var subject in Model.Subjects)
+                    {
+                        <a asp-page="/Flashcards" asp-route-subjectId="@subject.Id" asp-route-startTraining="true" class="subject-card-link">
+                            <div class="subject-card" style="border-left: 4px solid @subject.Color">
+                                <div class="subject-icon">@subject.Icon</div>
+                                <div class="subject-info">
+                                    <h3>@subject.Name</h3>
+                                    <span class="term-count">@subject.Terms.Count терминов</span>
+                                </div>
+                                @if (subject.Terms.Count > 0)
+                                {
+                                    <div class="play-icon" style="color: @subject.Color">▶</div>
+                                }
+                            </div>
+                        </a>
+                    }
+                </div>
+            }
+            else
+            {
+                <div class="empty-state">
+                    <span class="empty-icon">📝</span>
+                    <p>Нет терминов для изучения</p>
+                </div>
+            }
+
+            @if (User.Identity?.IsAuthenticated == true)
+            {
+                <div class="add-subject-section">
+                    <a asp-page="/Subjects/Create" class="btn-add-new">
+                        <span>➕</span> Создать предмет
+                    </a>
+                    <a asp-page="/Terms/Create" class="btn-add-new secondary">
+                        <span>📝</span> Добавить термин
+                    </a>
+                </div>
+            }
+        </div>
+    }
+    else if (Model.IsComplete)
+    {
+        <div class="results-panel">
+            <div class="results-icon">🏆</div>
+            <h2>Тренировка завершена</h2>
+            @if (Model.CurrentSubject != null)
+            {
+                <p class="subject-badge" style="background: @Model.CurrentSubject.Color">@Model.CurrentSubject.Icon @Model.CurrentSubject.Name</p>
+            }
+            @{
+                var percentage = Model.TotalAnswered > 0 ? (Model.CorrectCount * 100 / Model.TotalAnswered) : 0;
+            }
+            <div class="score-circle">
+                <svg viewBox="0 0 36 36">
+                    <path class="circle-bg" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"/>
+                    <path class="circle-progress" stroke-dasharray="@percentage, 100" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"/>
+                    <text x="18" y="20.35" class="percentage">@percentage%</text>
+                </svg>
+            </div>
+            <p class="score-detail">@Model.CorrectCount из @Model.TotalAnswered правильно</p>
+            <div class="result-actions">
+                <form method="post" asp-page-handler="Restart">
+                    <button type="submit" class="btn-restart">Повторить</button>
+                </form>
+                <form method="post" asp-page-handler="SelectSubject">
+                    <button type="submit" class="btn-change-subject">Выбрать предмет</button>
+                </form>
+            </div>
+        </div>
+    }
+    else if (Model.Terms.Count > 0 && Model.CurrentIndex < Model.Terms.Count)
+    {
+        var term = Model.Terms[Model.CurrentIndex];
+
+        <div class="trainer-header">
+            <div class="header-row">
+                <form method="post" asp-page-handler="SelectSubject" class="back-form">
+                    <button type="submit" class="btn-back">← Предметы</button>
+                </form>
+                @if (Model.CurrentSubject != null)
+                {
+                    <span class="current-subject-badge" style="background: @Model.CurrentSubject.Color">
+                        @Model.CurrentSubject.Icon @Model.CurrentSubject.Name
+                    </span>
+                }
+            </div>
+            <div class="progress-bar-custom">
+                <div class="progress-fill" style="width: @((Model.CurrentIndex * 100) / Model.Terms.Count)%"></div>
+            </div>
+            <span class="progress-text">@(Model.CurrentIndex + 1) / @Model.Terms.Count</span>
+        </div>
+
+        <div class="card-wrapper">
+            <div class="flip-card" onclick="this.classList.toggle('is-flipped')">
+                <div class="flip-card-inner">
+                    <div class="flip-card-front">
+                        <span class="card-label">Термин</span>
+                        <h2 class="card-term">@term.Name</h2>
+                        <span class="tap-hint">Нажмите для ответа</span>
+                    </div>
+                    <div class="flip-card-back">
+                        <span class="card-label">Определение</span>
+                        <p class="card-definition">@term.Definition</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="answer-buttons">
+            <form method="post" asp-page-handler="Next">
+                <button type="submit" name="knew" value="false" class="btn-answer btn-wrong">
+                    <span class="btn-icon">✕</span>
+                    <span>Не знал</span>
+                </button>
+                <button type="submit" name="knew" value="true" class="btn-answer btn-correct">
+                    <span class="btn-icon">✓</span>
+                    <span>Знал</span>
+                </button>
+            </form>
+        </div>
+    }
+    else
+    {
+        <div class="empty-panel">
+            <span class="empty-icon">📚</span>
+            <h2>Нет терминов</h2>
+            <p>В этом предмете пока нет терминов</p>
+            <a asp-page="/Terms/Create" class="btn-add-terms">Добавить термины</a>
+            <form method="post" asp-page-handler="SelectSubject" class="mt-3">
+                <button type="submit" class="btn-change-subject">← Назад к предметам</button>
+            </form>
+        </div>
+    }
+</div>
+
+@section Scripts {
+    <script>
+        document.addEventListener('keydown', function(e) {
+            if (e.code === 'Space') {
+                e.preventDefault();
+                document.querySelector('.flip-card')?.classList.toggle('is-flipped');
+            }
+        });
+    </script>
+}
